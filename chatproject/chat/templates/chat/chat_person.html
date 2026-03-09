@@ -271,5 +271,13 @@
         <textarea name="text" oninput="this.style.height = ''; this.style.height = this.scrollHeight +'px'" id="the-message-to-send"></textarea>
         <button id="send-message-button">Send</button>
     </footer>
+
+    <script>
+
+        const url = 'ws://127.0.0.1:8000/websocket/';
+        const chat_websocket = new WebSocket(url);
+
+    </script>
+
 </body>
 </html>
