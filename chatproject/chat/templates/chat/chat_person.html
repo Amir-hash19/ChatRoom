@@ -277,6 +277,14 @@
         const url = 'ws://127.0.0.1:8000/websocket/';
         const chat_websocket = new WebSocket(url);
 
+
+        const send_button = document.getElementById("send-message-button");
+        send_button.addEventListener("click", function(){
+
+            chat_websocket.send('{ "type":"message", "messgae":"Hello" }');
+            
+        });
+
     </script>
 
 </body>

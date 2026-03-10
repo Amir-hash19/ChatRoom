@@ -2,5 +2,7 @@ from channels.generic.websocket import WebsocketConsumer
 
 
 
-class test(WebsocketConsumer):
-    pass
+class ChatConsumer(WebsocketConsumer):
+    
+    def connect(self): 
+        pass
