@@ -7,6 +7,10 @@ class ChatConsumer(WebsocketConsumer):
     def connect(self): 
         self.accept()
 
+        print(self.scope)
+        print(self.scope.get("user"))
+        print(self.scope.get("session"))
+
         self.send(' {"type":"accept", "status":"accepted"} ')
 
 
