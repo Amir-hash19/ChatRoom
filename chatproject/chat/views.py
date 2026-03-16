@@ -6,7 +6,9 @@ from django.views.generic import View
 class Main(View):
     
     def get(self, request):
+        request.session["get_the_message_from_user"] = "hi this is amirhosein"
         return render(request=request, template_name="chat/main.html")
+    
     
 
 

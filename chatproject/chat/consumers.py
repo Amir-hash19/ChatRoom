@@ -7,9 +7,9 @@ class ChatConsumer(WebsocketConsumer):
     def connect(self): 
         self.accept()
 
-        print(self.scope)
-        print(self.scope.get("user"))
         print(self.scope.get("session"))
+        print(self.channel_layer)
+        print(type(self.channel_layer))
 
         self.send(' {"type":"accept", "status":"accepted"} ')
 
@@ -22,4 +22,4 @@ class ChatConsumer(WebsocketConsumer):
 
     def disconnect(self, code): 
         print(code)
-        print("Hello, the connection is disconnected or stoped")         
+        print("Hello, the Connection is Disconnected or Stoped")         
