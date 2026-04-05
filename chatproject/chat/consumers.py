@@ -9,10 +9,17 @@ class ChatConsumer(WebsocketConsumer):
        
         self.send(' {"type":"accept", "status":"accepted"} ')
 
-        
-        async_to_sync(self.channel_layer.group_add)("test_group", self.channel_name)
+        async_to_sync(self.channel_layer.group_add)( "group_channels", self.channel_name)
 
-        print(self.channel_layer.groups)
+        data = {
+
+            "type":"receiver.function",
+            "message":"hi my name is amirhosein",
+            "last_name":"yekta"
+
+            }
+        
+
 
      
 

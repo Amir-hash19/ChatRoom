@@ -1,12 +1,22 @@
 from django.shortcuts import render
 from django.views.generic import View
+from channels.layers import get_channel_layer
+from asgiref.sync import async_to_sync
 
 
 
 class Main(View):
     
     def get(self, request):
-        request.session["get_the_message_from_user"] = "hi this is amirhosein"
+        
+        data = {
+            "type":"receiver_function",
+            "message":"hi this event is from the views"
+        }
+
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.group_add)("1234-56", data)
+
         return render(request=request, template_name="chat/main.html")
     
     
