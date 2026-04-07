@@ -99,7 +99,7 @@
 <body>
 
     <h1>Register</h1>
-
+    {% csrf_token %}
     
 
     <form method="post">
@@ -111,6 +111,13 @@
 
         <button>Register</button>
     </form>
+    {% if messages %}
+        <ul>
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 
     <p>if you have an account you can <a href="{% url 'login' %}">Login</a></p>
     
