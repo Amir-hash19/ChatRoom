@@ -4,8 +4,9 @@ from channels.layers import get_channel_layer
 from asgiref.sync import async_to_sync
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
-from django.contrib import messages
-
+from django.contrib import messages 
+from .forms import RegisterForm
+from django.db import transaction
 
 class Main(View):
     
@@ -23,7 +24,7 @@ class Main(View):
     
     
 
-
+ 
 
 class Login(View):
     
@@ -36,64 +37,32 @@ class Login(View):
 class Register(View):
     
     def get(self, request):
-        return render(request=request, template_name="chat/register.html")
+        form = RegisterForm()
+        return render(request, "chat/register.html", {"form": form})
+    
     
     def post(self, request):
-        
-        first_name = request.POST.get('first_name', '').strip()
-        last_name = request.POST.get('last_name', '').strip()
-        username = request.POST.get('username', '').strip()
-        email = request.POST.get('email', '').strip()
-        password = request.POST.get('password', '')
+        form = RegisterForm(request.POST)
 
-        
-        errors = {}
-        
-        if not first_name:
-            errors['first_name'] = 'first name must be set'
-        
-        if not last_name:
-            errors['last_name'] = 'last name must be set'
-        
-        if not username:
-            errors['username'] = 'username must be set'
-        elif User.objects.filter(username=username).exists():
-            errors['username'] = 'Enter a valid and uniqe username please'
-        
-        if not email:
-            errors['email'] = 'email can not be empty!'
-        elif User.objects.filter(email=email).exists():
-            errors['email'] = 'Email is already exists!'
-        
-        if not password:
-            errors['password'] = 'Enter password please'
-        elif len(password) < 8:
-            errors['password'] = 'password must be at least 8 charachter'
+        if form.is_valid():
+            try:
+                with transaction.atomic():
+                    user = form.save(commit=False)
+                    user.set_password(form.cleaned_data["password"])
+                    user.save()
 
+                    login(request, user)
+                print("✅ Redirecting to home...")  
+                messages.success(request, "registration Done!")
+                return redirect("home")
+            
+            except Exception as e:
+                messages.error(request, f"error : {str(e)}")
+                return render(request, "chat/register.html", {"form":form})
         
-        if errors:
-            for key, value in errors.items():
-                messages.error(request, value)
-            return render(request=request, template_name="chat/register.html")
+        return render(request, "chat/register.html", {"form":form})
+    
 
-        
-        user = User.objects.create_user(
-            username=username,
-            email=email,
-            password=password,
-            first_name=first_name,
-            last_name=last_name
-        )
-
-       
-        user = authenticate(request, username=username, password=password)
-        if user:
-            login(request, user)
-            messages.success(request, 'ثبت‌نام با موفقیت انجام شد!')
-            return redirect('home')  
-
-        messages.success(request, 'ثبت‌نام موفقیت‌آمیز بود! لطفاً وارد شوید.')
-        return redirect('login')  
 
 
 class Logout(View):

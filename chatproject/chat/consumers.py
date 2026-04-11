@@ -15,6 +15,5 @@ class ChatConsumer(WebsocketConsumer):
 
 
 
-    def disconnect(self, code): 
-        print(code)
-        print("Hello, the Connection is Disconnected or Stoped")         
+    def receiver_function(self, the_data_will_come_from_the_layer):
+        print(the_data_will_come_from_the_layer) 
