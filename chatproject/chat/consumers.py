@@ -1,5 +1,6 @@
 from channels.generic.websocket import WebsocketConsumer
 from asgiref.sync import async_to_sync
+import json
 
 
 class ChatConsumer(WebsocketConsumer):
@@ -10,7 +11,9 @@ class ChatConsumer(WebsocketConsumer):
 
 
     def receive(self, text_data):
-        print(text_data)
+        text_data = json.loads(text_data)
+        text_data.get("type")
+        text_data.get("message")
 
 
 

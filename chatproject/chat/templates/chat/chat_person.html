@@ -235,11 +235,11 @@
 <body>
     <header>
         <a href="{% url 'home' %}"><button>Back</button></a>
-        <div>
+        <div>  
             <img src="{% static 'chat/face.png' %}">
-            <p>person's name</p>
+            <p>{{ person.first_name }} {{ person.last_name }}</p>
         </div>
-        <p class="name-of-sender">Me : the user's name</p>
+        <p class="name-of-sender">Me : {{ me.first_name }} {{ me.last_name }}</p>
     </header>
 
     <div id="reversed_div" style="display: flex;flex-direction: column-reverse;margin: 0;padding: 0;border: 0;overflow: auto;max-width: 100%;">
