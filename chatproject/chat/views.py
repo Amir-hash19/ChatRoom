@@ -31,6 +31,20 @@ class Login(View):
     def get(self, request):
         return render(request=request, template_name="chat/login.html")
     
+    def post(self, request):
+        
+        data = request.POST.dict()
+        username = data.get("username")
+        password = data.get("password")
+
+        user = authenticate(request=request, username=username, password=password)
+        if user != None:
+            login(request=request, user=user)
+            return redirect("home")
+        
+        context = {"error":"there is something wrong"}
+        return render(request=request, template_name='chat/login.html', context=context)
+    
 
 
 
