@@ -95,17 +95,19 @@
 <body>
 
     <header>
-        <p>Username : my username</p>
-        <p>Name : my name</p>
+        <p>Username : {{ user.username }}</p>
+        <p>Name : {{ user.first_name }} {{ user.last_name }}</p>
         <a href="{% url 'logout' %}"><button>Logout</button></a>
     </header>
     
     <main> 
+        {% for person in users %}
         <a href=""><section>
             <img src="{% static "chat/face.png" %}">
-            <p>person's name</p>
+            <p>{{ person.first_name }} {{ person.last_name }}</p>
         </section></a>
+        {% endfor %}
     </main>
 
-</body>
+</body> 
 </html>

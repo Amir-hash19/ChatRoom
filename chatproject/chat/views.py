@@ -8,25 +8,20 @@ from django.contrib import messages
 from .forms import RegisterForm
 from django.db import transaction
 
+
+
 class Main(View):
     
     def get(self, request):
         
-        data = {
-            "type":"receiver_function",
-            "message":"hi this event is from the views"
-        }
-
-        channel_layer = get_channel_layer()
-        async_to_sync(channel_layer.group_send)("Group-Test1", data)
+        if request.user.is_authenticated:
+            return redirect("home")
 
         return render(request=request, template_name="chat/main.html")
     
     
 
- 
-
-class Login(View):
+class Login(View): 
     
     def get(self, request):
         return render(request=request, template_name="chat/login.html")
@@ -82,19 +77,27 @@ class Register(View):
 class Logout(View):
     
     def get(self, request):
-        pass
+        logout(request)
+        return redirect("main")
     
 
 
 class Home(View):
     
     def get(self, request):
-        return render(request=request, template_name="chat/home.html")
+        if request.user.is_authenticated:
+
+            users = User.objects.all()
+            context = {"user":request.user,
+                       "users":users}
+            return render(request=request, template_name="chat/home.html", context=context)
+        
+        return redirect("main")
     
 
 
 
-class ChatPerson(View):
+class ChatPerson(View): 
     
     def get(self, request):
         return render(request=request, template_name="chat/chat_person.html")
