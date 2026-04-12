@@ -97,26 +97,41 @@
 
 </head>
 <body>
-
     <h1>Register</h1>
-
-    {% if error %}
-        <p>{{ error }}</p>
-    {% endif %}    
     
+    <!-- نمایش پیام‌ها -->
+    {% if messages %}
+        {% for message in messages %}
+            <p style="color: {% if message.tags == 'error' %}red{% else %}green{% endif %};">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+    
+    <!-- نمایش خطاهای فرم -->
+    {% if form.errors %}
+        <div style="color: red;">
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <p>{{ field.label }}: {{ error }}</p>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
     
     <form method="post">
         {% csrf_token %}
-        <input type="text" name="first_name" placeholder="First Name">
-        <input type="text" name="last_name" placeholder="Last Name">
-        <input type="text" name="username" placeholder="Username">
-        <input type="email" name="email" placeholder="Email">
-        <input type="password" name="password" placeholder="password">
-
+        <input type="text" name="first_name" placeholder="First Name" value="{{ form.first_name.value|default:'' }}">
+        <input type="text" name="last_name" placeholder="Last Name" value="{{ form.last_name.value|default:'' }}">
+        <input type="text" name="username" placeholder="Username" value="{{ form.username.value|default:'' }}">
+        <input type="email" name="email" placeholder="Email" value="{{ form.email.value|default:'' }}">
+        <input type="password" name="password" placeholder="Password">
+        <input type="password" name="confirm_password" placeholder="Confirm Password">  <!-- ✅ این فیلد اضافه شد -->
         <button>Register</button>
     </form>
-
     <p>if you have an account you can <a href="{% url 'login' %}">Login</a></p>
-    
 </body>
 </html>

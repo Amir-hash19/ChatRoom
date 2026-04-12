@@ -51,7 +51,7 @@ class Register(View):
                     user.set_password(form.cleaned_data["password"])
                     user.save()
 
-                    login(request, user)
+                login(request, user)
                 print("✅ Redirecting to home...")  
                 messages.success(request, "registration Done!")
                 return redirect("home")
