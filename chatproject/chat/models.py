@@ -13,3 +13,8 @@ class Message(models.Model):
         return f"message from {self.from_who} to {self.to_who}"
 
 
+
+
+class UserChannel(models.Model):
+    user = models.ForeignKey(User, on_delete=models.PROTECT, default=None)
+    channel_name = models.TextField()
