@@ -18,3 +18,6 @@ class Message(models.Model):
 class UserChannel(models.Model):
     user = models.ForeignKey(User, on_delete=models.PROTECT, default=None)
     channel_name = models.TextField()
+
+    def __str__(self):
+        return f"channel name {self.channel_name}"

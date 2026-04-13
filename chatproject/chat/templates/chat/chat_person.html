@@ -282,19 +282,27 @@
         const send_button = document.getElementById("send-message-button");
 
         // بررسی وضعیت اتصال
-        chat_websocket.onopen = function() {
-            console.log("WebSocket متصل شد!");
-        };
-
-        chat_websocket.onerror = function(error) {
-            console.error("خطا در WebSocket:", error);
-        };
 
         chat_websocket.onmessage = function(event){
-            console.log("پیام دریافتی:", event.data);
+            const received_data = JSON.parse(event.data)
+
+            if(received_data.type_of_data == "new_message"){
+                messages_area.insertAdjacentHTML("beforeend", `<section class="from">
+                    <div class="details">
+                        <p>2024-01-30</p>
+                        <p>10:55:02</p>
+                    </div>
+                    <div class="message">
+                        <p style="overflow-wrap: anywhere;">${received_data.data}</p>
+                    </div>
+                </section>`)
+
+            }
         };
 
-        send_button.addEventListener("click", function(){
+        
+
+        send_button.addEventListener("click", function(){ 
             const messageText = text_area.value.trim();
 
             if (!messageText) {
@@ -319,6 +327,7 @@
                             <p style="overflow-wrap: anywhere;">${messageText}</p>
                         </div>
                     </section>`);
+                 
 
                 
                 const message = JSON.stringify({
