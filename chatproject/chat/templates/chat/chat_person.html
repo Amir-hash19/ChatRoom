@@ -272,22 +272,44 @@
         <button id="send-message-button">Send</button>
     </footer>
 
+
+
+
+
+
     <script>
         const person_id = {{ person.id }};
-        const url = `ws://127.0.0.1:8000/websocket/${person_id}/`;
+        const url = `ws://127.0.0.1:8000/websocket/${person_id}`;
         const chat_websocket = new WebSocket(url);
 
         const messages_area = document.getElementById("messages-area");
         const text_area = document.getElementById("the-message-to-send");
         const send_button = document.getElementById("send-message-button");
 
-        // بررسی وضعیت اتصال
+        send_button.addEventListener("click", function(){
+            
+            chat_websocket.send(`{"type":"new_message", "message":"${text_area.value}"}`);
+
+            messages_area.insertAdjacentHTML("beforeend", `<section class="to">
+                <div class="details">
+                    <p>2024-01-30</p>
+                    <div class="status"><div></div><div></div></div>
+                    <p>10:55:02</p>
+                </div>
+                <div class="message">
+                    <p style="overflow-wrap: anywhere;">${text_area.value}</p>
+                </div>
+            </section>`)
+
+            text_area.value = "";
+        })
+       
 
         chat_websocket.onmessage = function(event){
             const received_data = JSON.parse(event.data)
 
             if(received_data.type_of_data == "new_message"){
-                messages_area.insertAdjacentHTML("beforeend", `<section class="from">
+                            messages_area.insertAdjacentHTML("beforeend", `<section class="from">
                     <div class="details">
                         <p>2024-01-30</p>
                         <p>10:55:02</p>
@@ -298,51 +320,9 @@
                 </section>`)
 
             }
-        };
-
-        
-
-        send_button.addEventListener("click", function(){ 
-            const messageText = text_area.value.trim();
-
-            if (!messageText) {
-                console.log("پیام خالی است!");
-                return;
-            }
-
-            if (chat_websocket.readyState === WebSocket.OPEN) {
-
-                
-                const now = new Date();
-                const date = now.toISOString().split('T')[0];
-                const time = now.toTimeString().split(' ')[0];
-
-                messages_area.insertAdjacentHTML("beforeend", `<section class="to">
-                        <div class="details">
-                            <p>${date}</p>
-                            <div class="status"><div></div><div></div></div>
-                            <p>${time}</p>
-                        </div>
-                        <div class="message">
-                            <p style="overflow-wrap: anywhere;">${messageText}</p>
-                        </div>
-                    </section>`);
-                 
-
-                
-                const message = JSON.stringify({
-                    "type": "new_message",
-                    "message": messageText
-                });
-                chat_websocket.send(message);
-                text_area.value = "";
-
-            } else {
-                console.log("WebSocket آماده نیست!");
-            }
-        });
+        };    
 
     </script>
 
 </body>
-</html>
+</html> 
