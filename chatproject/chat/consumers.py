@@ -3,6 +3,7 @@ from asgiref.sync import async_to_sync
 import json
 from .models import Message, UserChannel
 from django.contrib.auth.models import User
+from django.utils import timezone
 
 
 class ChatConsumer(WebsocketConsumer):
@@ -47,20 +48,23 @@ class ChatConsumer(WebsocketConsumer):
                 "error": "user DoesNot exists!"
             }))    
             return 
-            
+
+        now = timezone.now()    
         new_message = Message()
         new_message.from_who = self.scope.get("user")
         new_message.to_who = other_user 
         new_message.message = message
-        new_message.date = "2026-03-14"
-        new_message.time = "10:10:10"
+        new_message.date = now.date()
+        new_message.time = now.time()
         new_message.has_been_seen = False
         new_message.save()
         
         data = {
             "type": "receiver_function",
             "type_of_data": "new_message",
-            "data": message
+            "data": message,
+            "date":str(now.date()),
+            "time":str(now.time())
         }
         
         
@@ -76,7 +80,6 @@ class ChatConsumer(WebsocketConsumer):
             self.send(text_data=json.dumps({
                 "error": "User is not online!"
             }))
- 
 
     def receiver_function(self, event):  
         print(event)  

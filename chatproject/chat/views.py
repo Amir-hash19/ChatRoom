@@ -7,8 +7,8 @@ from django.contrib.auth.models import User
 from django.contrib import messages 
 from .forms import RegisterForm
 from django.db import transaction
-
-
+from .models import Message, UserChannel
+from django.db.models import Q
 
 class Main(View):
     
@@ -104,8 +104,11 @@ class ChatPerson(View):
         person = User.objects.get(id=id)
         me = request.user
 
+        messages = Message.objects.filter(Q(from_who=me, to_who=person) | Q(to_who=me, from_who=person)).order_by('date','time')
+
         context = {"person":person,
-                   "me":me}
+                   "me":me,
+                   "messages":messages}
         
         return render(request=request, template_name="chat/chat_person.html", context=context)
     

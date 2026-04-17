@@ -242,40 +242,42 @@
         <p class="name-of-sender">Me : {{ me.first_name }} {{ me.last_name }}</p>
     </header>
 
-    <div id="reversed_div" style="display: flex;flex-direction: column-reverse;margin: 0;padding: 0;border: 0;overflow: auto;max-width: 100%;">
-        <main id="messages-area">
-            <section class="to">
-                <div class="details">
-                    <p>2024-01-30</p>
-                    <div class="status"><div></div><div></div></div>
-                    <p>10:55:02</p>
-                </div>
-                <div class="message">
-                    <p style="overflow-wrap: anywhere;">Message from you</p>
-                </div>
-            </section>
 
-            <section class="from">
-                <div class="details">
-                    <p>2024-01-30</p>
-                    <p>10:55:02</p>
-                </div>
-                <div class="message">
-                    <p style="overflow-wrap: anywhere;">Message from the other</p>
-                </div>
-            </section>
+
+        <main id="messages-area">
+            {% for message in messages %}
+                {% if message.from_who == me %}
+                    <section class="to">
+                        <div class="details">
+                            <p>{{ message.date }}</p>
+                            <div class="status"><div></div><div></div></div>
+                            <p>{{ message.time }}</p>
+                        </div>
+                        <div class="message">
+                            <p style="overflow-wrap: anywhere;">{{ message.message }}</p>
+                        </div>
+                    </section>
+            
+                {% elif message.from_who == person %}
+                    <section class="from">
+                        <div class="details">
+                            <p>{{ message.date }}</p>
+                            <p>{{ message.time }}</p>
+                        </div>
+                        <div class="message">
+                            <p style="overflow-wrap: anywhere;">{{ message.message }}</p>
+                        </div>
+                    </section>
+
+                {% endif %}
+            {% endfor %}
         </main>
-    </div>
+    
 
     <footer>
         <textarea name="text" oninput="this.style.height = ''; this.style.height = this.scrollHeight +'px'" id="the-message-to-send"></textarea>
         <button id="send-message-button">Send</button>
     </footer>
-
-
-
-
-
 
     <script>
         const person_id = {{ person.id }};
@@ -286,15 +288,21 @@
         const text_area = document.getElementById("the-message-to-send");
         const send_button = document.getElementById("send-message-button");
 
+        // اسکرول به پایین بعد از لود صفحه
+        messages_area.scrollTop = messages_area.scrollHeight;
+
         send_button.addEventListener("click", function(){
+            const now = new Date();
+            const date = now.toISOString().split('T')[0];
+            const time = now.toTimeString().split(' ')[0];
             
             chat_websocket.send(`{"type":"new_message", "message":"${text_area.value}"}`);
 
             messages_area.insertAdjacentHTML("beforeend", `<section class="to">
                 <div class="details">
-                    <p>2024-01-30</p>
+                    <p>${date}</p>
                     <div class="status"><div></div><div></div></div>
-                    <p>10:55:02</p>
+                    <p>${time}</p>
                 </div>
                 <div class="message">
                     <p style="overflow-wrap: anywhere;">${text_area.value}</p>
@@ -302,26 +310,30 @@
             </section>`)
 
             text_area.value = "";
+            messages_area.scrollTop = messages_area.scrollHeight;
         })
-       
-
+        
         chat_websocket.onmessage = function(event){
             const received_data = JSON.parse(event.data)
 
             if(received_data.type_of_data == "new_message"){
-                            messages_area.insertAdjacentHTML("beforeend", `<section class="from">
+                const now = new Date();
+                const date = now.toISOString().split('T')[0];
+                const time = now.toTimeString().split(' ')[0];
+                
+                messages_area.insertAdjacentHTML("beforeend", `<section class="from">
                     <div class="details">
-                        <p>2024-01-30</p>
-                        <p>10:55:02</p>
+                        <p>${date}</p>
+                        <p>${time}</p>
                     </div>
                     <div class="message">
                         <p style="overflow-wrap: anywhere;">${received_data.data}</p>
                     </div>
                 </section>`)
-
+                
+                messages_area.scrollTop = messages_area.scrollHeight;
             }
         };    
-
     </script>
 
 </body>
