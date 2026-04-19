@@ -331,23 +331,20 @@
                     </div>
                 </section>`)
 
-                chat_websocket.send(`{"type":"i_have_seen_the_message"}`);
+                chat_websocket.send(`{"type":"i_have_seen_the_messages"}`);
                 
                
             }
             else if (received_data.type_of_data == "the_message_has_been_seen_from_the_other"){
-
-                const my_message = document.getElementsByClassName("status")
-
-                for( let i=0; my_message.length > i; i++ ){
-
-                    my_message[i].classList.add("seen")
+                const my_messages = document.getElementsByClassName("status")
+                for( let i=0; my_messages.length > i; i++ ){
+                    my_messages[i].classList.add("seen") 
 
                 }
 
             }
         };    
     </script>
-
+  
 </body>
 </html> 
