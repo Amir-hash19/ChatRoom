@@ -330,8 +330,21 @@
                         <p style="overflow-wrap: anywhere;">${received_data.data}</p>
                     </div>
                 </section>`)
+
+                chat_websocket.send(`{"type":"i_have_seen_the_message"}`);
                 
-                messages_area.scrollTop = messages_area.scrollHeight;
+               
+            }
+            else if (received_data.type_of_data == "the_message_has_been_seen_from_the_other"){
+
+                const my_message = document.getElementsByClassName("status")
+
+                for( let i=0; my_message.length > i; i++ ){
+
+                    my_message[i].classList.add("seen")
+
+                }
+
             }
         };    
     </script>

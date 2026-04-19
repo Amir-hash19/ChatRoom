@@ -39,47 +39,70 @@ class ChatConsumer(WebsocketConsumer):
 
     def receive(self, text_data):
         text_data = json.loads(text_data) 
-        message = text_data.get("message")
-        
         try:
             other_user = User.objects.get(id=self.person_id)
         except User.DoesNotExist:
-            self.send(text_data=json.dumps({
-                "error": "user DoesNot exists!"
-            }))    
-            return 
+                self.send(text_data=json.dumps({
+                    "error": "user DoesNot exists!"
+                }))    
+                return 
 
-        now = timezone.now()    
-        new_message = Message()
-        new_message.from_who = self.scope.get("user")
-        new_message.to_who = other_user 
-        new_message.message = message
-        new_message.date = now.date()
-        new_message.time = now.time()
-        new_message.has_been_seen = False
-        new_message.save()
-        
-        data = {
-            "type": "receiver_function",
-            "type_of_data": "new_message",
-            "data": message,
-            "date":str(now.date()),
-            "time":str(now.time())
-        }
-        
-        
-        try:
-            receiver_channel = UserChannel.objects.get(user=other_user)
-            async_to_sync(self.channel_layer.send)(
-                receiver_channel.channel_name, 
-                data
-            )
-            print(f"✅ پیام به {other_user.username} ارسال شد")
-        except UserChannel.DoesNotExist:
-            print(f"❌ {other_user.username} آنلاین نیست")
-            self.send(text_data=json.dumps({
-                "error": "User is not online!"
-            }))
+        if text_data.get("type") == "new_message":
+            message = text_data.get("message")
+
+
+
+            now = timezone.now()    
+            new_message = Message()
+            new_message.from_who = self.scope.get("user")
+            new_message.to_who = other_user 
+            new_message.message = message
+            new_message.date = now.date()
+            new_message.time = now.time()
+            new_message.has_been_seen = False
+            new_message.save()
+
+            data = {
+                "type": "receiver_function",
+                "type_of_data": "new_message",
+                "data": message,
+                "date":str(now.date()),
+                "time":str(now.time())
+            }
+
+            try:
+                receiver_channel = UserChannel.objects.get(user=other_user)
+                async_to_sync(self.channel_layer.send)(
+                    receiver_channel.channel_name, 
+                    data
+                )
+            except UserChannel.DoesNotExist:
+                self.send(text_data=json.dumps({
+                    "error": "User is not online!"
+                }))
+
+        elif text_data.get("type") == "i_have_seen_the_message":
+            try:
+                receiver_channel = UserChannel.objects.get(user=other_user)
+
+                data = {
+                "type": "receiver_function",
+                "type_of_data": "i_have_seen_the_message",
+
+                }
+                async_to_sync(self.channel_layer.send)(
+                    receiver_channel.channel_name, 
+                    data
+                )
+               
+            except UserChannel.DoesNotExist:
+                self.send(text_data=json.dumps({
+                    "error": "User is not online!"
+                }))
+
+
+
+
 
     def receiver_function(self, event):  
         print(event)  
