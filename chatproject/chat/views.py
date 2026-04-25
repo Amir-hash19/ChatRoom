@@ -103,8 +103,22 @@ class ChatPerson(View):
 
         person = User.objects.get(id=id)
         me = request.user
-
         messages = Message.objects.filter(Q(from_who=me, to_who=person) | Q(to_who=me, from_who=person)).order_by('date','time')
+
+        user_channel_name = UserChannel.objects.get(user=person)
+
+        data = {
+            "type":"recevier_function",
+            "type_of_data":"the_message_has_been_seen_from_the_other"
+        }
+        channel_layer = get_channel_layer()
+        async_to_sync(channel_layer.send)(user_channel_name.channel_name, data)
+
+
+        messages_have_not_been_seen = Message.objects.filter(from_who=person, to_who=me)
+        messages_have_not_been_seen.update(has_been_seen=True)
+               
+
 
         context = {"person":person,
                    "me":me,

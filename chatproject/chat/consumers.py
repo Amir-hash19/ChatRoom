@@ -38,7 +38,7 @@ class ChatConsumer(WebsocketConsumer):
         
 
     def receive(self, text_data):
-        text_data = json.loads(text_data) 
+        received_data = json.loads(text_data) 
         try:
             other_user = User.objects.get(id=self.person_id)
         except User.DoesNotExist:
@@ -47,8 +47,8 @@ class ChatConsumer(WebsocketConsumer):
                 }))    
                 return 
 
-        if text_data.get("type") == "new_message":
-            message = text_data.get("message")
+        if received_data.get("type") == "new_message":
+            message = received_data.get("message")
             now = timezone.now()   
 
             new_message = Message()
@@ -80,7 +80,7 @@ class ChatConsumer(WebsocketConsumer):
                     "error": "User is not online!"
                 }))
 
-        elif text_data.get("type") == "i_have_seen_the_messages":
+        elif received_data.get("type") == "i_have_seen_the_messages":
             try:
                 user_channel_name = UserChannel.objects.get(user=other_user)
 
@@ -93,6 +93,9 @@ class ChatConsumer(WebsocketConsumer):
                     user_channel_name.channel_name, 
                     data
                 )
+
+                messages_have_not_been_seen = Message.objects.filter(from_who=other_user, to_who=self.scope.get("user"))
+                messages_have_not_been_seen.update(has_been_seen=True)
                
             except UserChannel.DoesNotExist:
                 self.send(text_data=json.dumps({
